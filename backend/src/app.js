@@ -7,6 +7,7 @@ const config = require('../config.json');
 const ChannelManager = require('./channel-manager');
 const AudioStreamer = require('./audio-streamer');
 const WebSocketServer = require('./ws-server');
+const SchedulerManager = require('./scheduler-manager');
 
 let ffmpegAvailable = false;
 try {
@@ -60,6 +61,9 @@ app.use(express.static(frontendPath));
 
 const channelManager = new ChannelManager(config);
 channelManager.init();
+
+const schedulerManager = new SchedulerManager(channelManager, path.join(__dirname, '../data'));
+schedulerManager.init();
 
 const audioStreamer = new AudioStreamer(channelManager);
 
@@ -228,6 +232,66 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok' });
 });
 
+app.get('/api/schedules', (req, res) => {
+  const { activeOnly } = req.query;
+  const rules = activeOnly === 'true'
+    ? schedulerManager.getActiveRules()
+    : schedulerManager.getAllRules();
+  res.json(rules);
+});
+
+app.get('/api/schedules/:id', (req, res) => {
+  const rule = schedulerManager.getRule(req.params.id);
+  if (!rule) {
+    return res.status(404).json({ error: 'Schedule rule not found' });
+  }
+  res.json(rule);
+});
+
+app.post('/api/schedules', (req, res) => {
+  const result = schedulerManager.createRule(req.body || {});
+  if (!result.success) {
+    return res.status(400).json({ error: result.errors || result.error });
+  }
+  res.status(201).json(result.rule);
+});
+
+app.put('/api/schedules/:id', (req, res) => {
+  const result = schedulerManager.updateRule(req.params.id, req.body || {});
+  if (!result.success) {
+    return res.status(result.errors ? 400 : 404).json({ error: result.errors || result.error });
+  }
+  res.json(result.rule);
+});
+
+app.patch('/api/schedules/:id/toggle', (req, res) => {
+  const { enabled } = req.body || {};
+  if (enabled === undefined || typeof enabled !== 'boolean') {
+    return res.status(400).json({ error: 'enabled (boolean) is required' });
+  }
+  const result = schedulerManager.toggleRule(req.params.id, enabled);
+  if (!result.success) {
+    return res.status(404).json({ error: result.error });
+  }
+  res.json(result.rule);
+});
+
+app.post('/api/schedules/:id/trigger', (req, res) => {
+  const result = schedulerManager.triggerRuleNow(req.params.id);
+  if (!result.success) {
+    return res.status(404).json({ error: result.error });
+  }
+  res.json({ success: true, rule: result.rule });
+});
+
+app.delete('/api/schedules/:id', (req, res) => {
+  const result = schedulerManager.deleteRule(req.params.id);
+  if (!result.success) {
+    return res.status(404).json({ error: result.error });
+  }
+  res.json({ success: true });
+});
+
 app.get('/api/config', (req, res) => {
   res.json({
     ffmpegAvailable: ffmpegAvailable,
@@ -253,6 +317,7 @@ app.listen(config.port, () => {
 
 process.on('SIGINT', () => {
   console.log('\n正在关闭服务...');
+  schedulerManager.shutdown();
   audioStreamer.shutdown();
   wsServer.stop();
   process.exit(0);

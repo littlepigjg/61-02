@@ -21,6 +21,15 @@
         <h2>选择频道</h2>
         <div class="channel-list" id="channelList">
         </div>
+
+        <div class="scheduler-section" style="margin-top: 24px;">
+          <div class="scheduler-header">
+            <h2>⏰ 定时任务</h2>
+            <button id="addScheduleBtn" class="btn btn-primary">+ 新增</button>
+          </div>
+          <div class="schedule-list" id="scheduleList">
+          </div>
+        </div>
       </section>
 
       <section class="dj-panel">
@@ -69,6 +78,93 @@
         </div>
       </section>
     </main>
+  </div>
+
+  <div class="modal-overlay" id="scheduleModal" style="display:none;">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">新增定时任务</h3>
+        <button class="modal-close" id="modalClose">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="scheduleForm">
+          <div class="form-group">
+            <label>规则名称</label>
+            <input type="text" id="scheduleName" class="form-input" placeholder="例如：早间新闻音乐" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>触发时间</label>
+              <input type="time" id="scheduleTime" class="form-input" value="08:00" required>
+            </div>
+            <div class="form-group">
+              <label>时区</label>
+              <select id="scheduleTimezone" class="form-input">
+                <option value="Asia/Shanghai">Asia/Shanghai (中国)</option>
+                <option value="Asia/Tokyo">Asia/Tokyo (日本)</option>
+                <option value="Europe/London">Europe/London (伦敦)</option>
+                <option value="America/New_York">America/New_York (纽约)</option>
+                <option value="America/Los_Angeles">America/Los_Angeles (洛杉矶)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>目标频道</label>
+            <select id="scheduleChannel" class="form-input" required>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>播放曲目范围</label>
+            <select id="scheduleTrackRangeType" class="form-input">
+              <option value="all">全部播放（从第一首开始）</option>
+              <option value="shuffle">随机选择一首</option>
+              <option value="range">指定范围</option>
+              <option value="specific">指定曲目索引</option>
+            </select>
+          </div>
+          <div class="form-row" id="trackRangeRow" style="display:none;">
+            <div class="form-group">
+              <label>起始索引</label>
+              <input type="number" id="trackStartIndex" class="form-input" min="0" value="0">
+            </div>
+            <div class="form-group">
+              <label>结束索引</label>
+              <input type="number" id="trackEndIndex" class="form-input" min="0" value="0">
+            </div>
+          </div>
+          <div class="form-group" id="trackSpecificRow" style="display:none;">
+            <label>曲目索引（用逗号分隔，如 0,2,4）</label>
+            <input type="text" id="trackSpecificIndices" class="form-input" placeholder="0,2,4">
+          </div>
+          <div class="form-group">
+            <label>音量设置 (<span id="volumeLabel">100</span>%)</label>
+            <input type="range" id="scheduleVolume" class="form-input" min="0" max="100" value="100">
+          </div>
+          <div class="form-group">
+            <label>生效星期</label>
+            <div class="weekday-selector">
+              <label class="weekday-checkbox"><input type="checkbox" value="0" checked>日</label>
+              <label class="weekday-checkbox"><input type="checkbox" value="1" checked>一</label>
+              <label class="weekday-checkbox"><input type="checkbox" value="2" checked>二</label>
+              <label class="weekday-checkbox"><input type="checkbox" value="3" checked>三</label>
+              <label class="weekday-checkbox"><input type="checkbox" value="4" checked>四</label>
+              <label class="weekday-checkbox"><input type="checkbox" value="5" checked>五</label>
+              <label class="weekday-checkbox"><input type="checkbox" value="6" checked>六</label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="inline-label">
+              <input type="checkbox" id="scheduleEnabled" checked>
+              启用规则
+            </label>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="modalCancel">取消</button>
+        <button class="btn btn-primary" id="modalSave">保存</button>
+      </div>
+    </div>
   </div>
 
   <script src="js/config.js"></script>
